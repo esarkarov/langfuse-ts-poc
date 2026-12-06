@@ -5,7 +5,7 @@ let sdk: NodeSDK | null = null;
 
 export function startTracing(): boolean {
   if (process.env.LANGFUSE_ENABLED === "0") return false;
-  sdk = new NodeSDK({ spanProcessors: [new LangfuseSpanProcessor()] });
+  sdk = new NodeSDK({ serviceName: "langfuse-poc", resourceDetectors: [], spanProcessors: [new LangfuseSpanProcessor()] });
   sdk.start();
   return true;
 }

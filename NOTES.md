@@ -88,6 +88,30 @@ What this means: the SDK's own per-request cost is a fraction of a millisecond h
 - Lost traces were not counted. Whether spans are retried or dropped when the receiver is down was not checked.
 - Not tested: a receiver that stays down for a long time, large queues, process kill, or behaviour inside a serverless runtime.
 
+## Observed: E1, tracing on Langfuse Cloud EU (2026-12-06, reported by owner)
+
+Setup: Langfuse Cloud EU, Hobby plan, UI v4.94.0. Node v26.13.0 on Windows. `@langfuse/*` 6.1.1, OTel SDK 2.12.1. Session `run-2026-12-06T17-36-21-874Z`: 20 cases, stub LLM, hand-written `src/app.ts`.
+
+- 20 traces and 61 observations arrived. 2 observations have level ERROR.
+- Each trace has root `answer-question`, `retrieve` (retriever) and `llm-answer` (generation). Order cases add `lookup_order` (tool).
+- c16 to c18: `retrieve` output shows the wrong document.
+- c19: `lookup_order` and the root are ERROR ("order service unavailable for 1042"). No `llm-answer` span.
+- c20: root latency 1.50 s.
+- Session view: 20 traces, 2.00 s, 1,602 input and 638 output tokens. Model `stub` has no cost.
+
+Differences and issues
+
+- OTel resource attributes appear in metadata: host name, pid, Node path, command line with local paths, process owner. `service.name` is `unknown_service:<node path>`. Not tested: how to set or remove them.
+- Sibling spans with the same millisecond start are listed in the wrong order (`llm-answer` above `retrieve`).
+- The root row in the table shows no model, tokens or cost. The detail view does.
+- The tracing table is observation-based (Is Root Observation filter). Export is an events CSV.
+- Dashboard percentiles for `lookup_order` come from 2 samples and are not usable.
+- Root metadata includes the fault label, so the trace-only diagnosis test is not blind.
+
+- c20 (checked later, reported by owner): root and `lookup_order` both take 1.50 s. `retrieve` takes 0 ms. `llm-answer` starts 1.50 s after the root. The slow step is visible in Tree, Timeline and Log view.
+
+Not verified: real LLM calls, cost calculation for a real model name, the plain-log comparison.
+
 ## Langfuse agent skill: first use (2026-12-06)
 
 **What the docs/skill say**
@@ -104,7 +128,7 @@ What this means: the SDK's own per-request cost is a fraction of a millisecond h
 - Difference from the project rule: the folder is not a git repository, so the skill's work could not go on a separate branch. A separate file was used instead.
 - Differences from the hand-written `app.ts`, found by checking it against the baseline and the best-practices page:
   - Names changed to verb-first and consistent: `retrieve-context`, `lookup-order` (was `lookup_order`), `generate-answer` (was `llm-answer`). Changing names would break any saved filter that targets the old ones.
-  - Added `traceName`, `version` (`skill-1`) and tags (`coffee-faq`, `fault:<kind>`) through `propagateAttributes`.
+  - Added `traceName`, `version` (`skill-1`) and tags (`coffee-faq`, `fault:<kind>`) through `propagateAttributes`. The `fault:<kind>` tag was removed again the same day (see "Fault label and host details removed").
   - Errors: the SDK sets OTel status ERROR when a wrapped function rejects (read in `@langfuse/tracing` 6.1.1 `wrapPromise`). The skill version also sets `level: "ERROR"` and `statusMessage` on the failing observation and on the root, then rethrows.
   - Added retrieval metadata (`corpusSize`, `returned`).
   - Effort: about 20 more lines than `app.ts`, mostly the error handling.
@@ -115,6 +139,28 @@ What this means: the SDK's own per-request cost is a fraction of a millisecond h
 - No real Langfuse project was used (no keys in the shell). The skill's required step "fetch the trace from Langfuse and audit it" was not done. What was checked is the OTLP payload only, not how Langfuse shows it.
 - Whether Langfuse maps OTel status code 2 alone to level ERROR (without the explicit `level`) was not tested.
 - Not checked: masking of sensitive data (sample data only here), the `LANGFUSE_TRACING_ENVIRONMENT` setting, overhead of the extra attributes.
+
+## Fault label and host details removed (2026-12-06)
+
+**What the docs say**
+
+- `@opentelemetry/sdk-node` 0.223.2 types (`build/src/types.d.ts`): `serviceName?: string` and `resourceDetectors: Array<ResourceDetector>`. In `build/src/sdk.js`, when `resourceDetectors` is not set and `OTEL_NODE_RESOURCE_DETECTORS` is not set, the default is `[envDetector, processDetector, hostDetector]`. A list given in the options replaces that default.
+- Read from the installed package source and types. I did not check the OpenTelemetry website for this.
+
+**What we observed**
+
+- Before (reported from the E1 run on Langfuse Cloud, see above; I did not have the CSV export itself): host name, pid, Node path, command line with local paths and process owner appeared in metadata. `service.name` was `unknown_service:<node path>`. Root metadata held the fault kind.
+- Change: `src/instrumentation.ts` now uses `serviceName: "langfuse-poc"` and `resourceDetectors: []`. `src/app.ts` and `src/app.skill.ts` send `metadata.caseId` on the root instead of the fault kind. The `fault:<kind>` tag is gone from `app.skill.ts`. `scripts/run-cases.ts` passes `caseId`. The fault kind is still passed to the pipeline and still written to the local CSV. `src/app-plain.ts` and `data/cases.json` are unchanged.
+- `npm run typecheck` passes. `LANGFUSE_ENABLED=0 npm run cases` gave the same 20 lines as before the change (same `fact=` values and the same c19 error).
+- `scripts/otlp-stub.ts` cannot show this. It lists only span attribute keys, not resource attributes, and it writes its file only on SIGTERM or SIGINT, which a background process on Windows did not receive. The traced run did reach it (c19 and c20 results as expected), but no listing was produced.
+- Instead I used a throwaway receiver outside the project (not the stub) and ran `npm run cases` traced against it with dummy keys. It received 61 spans. Resource attributes were only `service.name=langfuse-poc` and `telemetry.sdk.language`, `telemetry.sdk.name`, `telemetry.sdk.version` (2.12.1). No `host.*` or `process.*` key was present. No key contained "fault". `langfuse.observation.metadata.caseId` was present.
+
+**Not verified**
+
+- Anything on Langfuse Cloud: that the metadata no longer shows host details, how `service.name` is displayed, or that `caseId` can be filtered.
+- The traced run of `src/app.skill.ts` after the change (it typechecks, but only `app.ts` was run through `run-cases`).
+- Whether the fault kind could still be inferred from trace content (for example the wrong document in `retrieve` output, which is the point of the test).
+- The `OTEL_NODE_RESOURCE_DETECTORS` and `OTEL_RESOURCE_ATTRIBUTES` environment variables are ignored or overridden by the empty list in code. This was read from `sdk.js`, not run.
 
 ## Not verified
 
