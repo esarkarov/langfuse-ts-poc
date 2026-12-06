@@ -1,0 +1,39 @@
+{
+  "mode": "error",
+  "requests": 15,
+  "bytes": 348750,
+  "decodedBytes": 8515323,
+  "encodings": {
+    "gzip": 15
+  },
+  "contentTypes": {
+    "application/json": 15
+  },
+  "needles": {
+    "answer-question": 2364,
+    "retrieve": 4728,
+    "lookup_order": 588,
+    "llm-answer": 2364,
+    "langfuse.observation.type": 7680,
+    "langfuse.user.id": 0,
+    "langfuse.session.id": 0,
+    "gen_ai.usage": 0,
+    "langfuse.observation.usage_details": 2364,
+    "langfuse.observation.model.name": 2364
+  },
+  "paths": {
+    "/api/public/otel/v1/traces": 15
+  },
+  "auth": true,
+  "attributeKeys": [
+    "langfuse.internal.is_app_root",
+    "langfuse.observation.input",
+    "langfuse.observation.metadata.fault",
+    "langfuse.observation.model.name",
+    "langfuse.observation.output",
+    "langfuse.observation.type",
+    "langfuse.observation.usage_details",
+    "session.id",
+    "user.id"
+  ]
+}
