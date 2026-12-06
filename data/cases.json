@@ -1,0 +1,142 @@
+[
+  {
+    "id": "c01",
+    "question": "How long does standard shipping take in the EU?",
+    "expectedFact": "3 to 5 business days",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c02",
+    "question": "Is shipping free for a 45 EUR order?",
+    "expectedFact": "free",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c03",
+    "question": "How much does express shipping cost?",
+    "expectedFact": "9 EUR",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c04",
+    "question": "Can I return an opened bag?",
+    "expectedFact": "cannot be returned",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c05",
+    "question": "How many days do I have to return an unopened bag?",
+    "expectedFact": "30 days",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c06",
+    "question": "How often can a subscription deliver?",
+    "expectedFact": "2 or 4 weeks",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c07",
+    "question": "How long can I pause a subscription?",
+    "expectedFact": "3 months",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c08",
+    "question": "How long does ground coffee stay fresh?",
+    "expectedFact": "2 weeks",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c09",
+    "question": "How much coffee per litre for filter brewing?",
+    "expectedFact": "60 grams",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c10",
+    "question": "What values do gift cards come in?",
+    "expectedFact": "25, 50 and 100",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c11",
+    "question": "Which payment methods do you accept?",
+    "expectedFact": "PayPal",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c12",
+    "question": "What is the minimum wholesale order?",
+    "expectedFact": "10 kilograms",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c13",
+    "question": "Do you roast in a facility that handles nuts?",
+    "expectedFact": "nuts",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c14",
+    "question": "How many points give a 5 EUR discount?",
+    "expectedFact": "100 points",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c15",
+    "question": "Do points expire?",
+    "expectedFact": "12 months",
+    "fault": null,
+    "humanLabel": null
+  },
+  {
+    "id": "c16",
+    "question": "What is the discount for subscribers?",
+    "expectedFact": "10 percent",
+    "fault": "wrong-retrieval",
+    "humanLabel": null
+  },
+  {
+    "id": "c17",
+    "question": "How long are gift cards valid?",
+    "expectedFact": "2 years",
+    "fault": "wrong-retrieval",
+    "humanLabel": null
+  },
+  {
+    "id": "c18",
+    "question": "What temperature for filter coffee?",
+    "expectedFact": "94 degrees",
+    "fault": "wrong-retrieval",
+    "humanLabel": null
+  },
+  {
+    "id": "c19",
+    "question": "Where is order 1042?",
+    "expectedFact": "shipped",
+    "fault": "tool-error",
+    "humanLabel": null
+  },
+  {
+    "id": "c20",
+    "question": "Where is order 2077?",
+    "expectedFact": "shipped",
+    "fault": "slow-tool",
+    "humanLabel": null
+  }
+]
