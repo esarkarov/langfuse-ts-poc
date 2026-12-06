@@ -110,7 +110,12 @@ Differences and issues
 
 - c20 (checked later, reported by owner): root and `lookup_order` both take 1.50 s. `retrieve` takes 0 ms. `llm-answer` starts 1.50 s after the root. The slow step is visible in Tree, Timeline and Log view.
 
-Not verified: real LLM calls, cost calculation for a real model name, the plain-log comparison.
+Not verified: real LLM calls, cost calculation for a real model name.
+
+Not run (reported by owner)
+
+- Trace-only diagnosis of c16 to c20 was not run blind. The fault evidence is visible in the traces, but they were read knowing the faults. This is about the E1 run above, where the fault label was still in root metadata. After the change in "Fault label and host details removed", a blind run has not been done either.
+- The plain-log comparison (`PLAIN_LOG=1 LANGFUSE_ENABLED=0 npm run cases`) was not run.
 
 ## Langfuse agent skill: first use (2026-12-06)
 
@@ -155,10 +160,19 @@ Not verified: real LLM calls, cost calculation for a real model name, the plain-
 - `scripts/otlp-stub.ts` cannot show this. It lists only span attribute keys, not resource attributes, and it writes its file only on SIGTERM or SIGINT, which a background process on Windows did not receive. The traced run did reach it (c19 and c20 results as expected), but no listing was produced.
 - Instead I used a throwaway receiver outside the project (not the stub) and ran `npm run cases` traced against it with dummy keys. It received 61 spans. Resource attributes were only `service.name=langfuse-poc` and `telemetry.sdk.language`, `telemetry.sdk.name`, `telemetry.sdk.version` (2.12.1). No `host.*` or `process.*` key was present. No key contained "fault". `langfuse.observation.metadata.caseId` was present.
 
+**Observed on Langfuse Cloud (reported by owner, events CSV export, session `run-2026-12-06T18-14-14-293Z`)**
+
+- Root metadata went from 19 keys to 7.
+- Removed: `resourceAttributes.host.*`, `resourceAttributes.process.*` and `fault`.
+- `service.name` is `langfuse-poc`. `caseId` is present.
+- Results, token count (2,240) and fault outcomes match the first run. c20 took 1514 ms (first run: 1502 ms).
+- Sessions export: `sessionDuration` (0.001, 0.002) does not match the UI (2.00 s, 1.51 s). The unit is unclear. Not used.
+
 **Not verified**
 
-- Anything on Langfuse Cloud: that the metadata no longer shows host details, how `service.name` is displayed, or that `caseId` can be filtered.
-- The traced run of `src/app.skill.ts` after the change (it typechecks, but only `app.ts` was run through `run-cases`).
+- Metadata on child spans (the events export has root observations only).
+- How `service.name` is displayed in the UI, and whether `caseId` can be filtered there.
+- `src/app.skill.ts` on Cloud, and a traced run of it after the change (it typechecks, but only `app.ts` was run through `run-cases`).
 - Whether the fault kind could still be inferred from trace content (for example the wrong document in `retrieve` output, which is the point of the test).
 - The `OTEL_NODE_RESOURCE_DETECTORS` and `OTEL_RESOURCE_ATTRIBUTES` environment variables are ignored or overridden by the empty list in code. This was read from `sdk.js`, not run.
 
