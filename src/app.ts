@@ -2,10 +2,12 @@ import { propagateAttributes, startActiveObservation } from "@langfuse/tracing";
 import { buildMessages, callLlm, extractOrderId, lookupOrder, retrieve } from "./pipeline.js";
 import type { AnswerContext } from "./app-plain.js";
 
-export async function answerTraced(question: string, ctx: AnswerContext): Promise<string> {
+export type TracedContext = AnswerContext & { caseId?: string };
+
+export async function answerTraced(question: string, ctx: TracedContext): Promise<string> {
   return propagateAttributes({ sessionId: ctx.sessionId, userId: ctx.userId }, () =>
     startActiveObservation("answer-question", async (root) => {
-      root.update({ input: question, metadata: { fault: ctx.fault ?? "none" } });
+      root.update({ input: question, metadata: { caseId: ctx.caseId } });
 
       const docs = await startActiveObservation(
         "retrieve",

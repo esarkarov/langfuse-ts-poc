@@ -9,18 +9,20 @@ function markError(obs: Observation, e: unknown): never {
   throw e;
 }
 
-export async function answerTracedSkill(question: string, ctx: AnswerContext): Promise<string> {
+export type TracedContext = AnswerContext & { caseId?: string };
+
+export async function answerTracedSkill(question: string, ctx: TracedContext): Promise<string> {
   return propagateAttributes(
     {
       traceName: "answer-question",
       sessionId: ctx.sessionId,
       userId: ctx.userId,
       version: "skill-1",
-      tags: ["coffee-faq", ...(ctx.fault ? [`fault:${ctx.fault}`] : [])],
+      tags: ["coffee-faq"],
     },
     () =>
       startActiveObservation("answer-question", async (root) => {
-        root.update({ input: question, metadata: { fault: ctx.fault ?? "none" } });
+        root.update({ input: question, metadata: { caseId: ctx.caseId } });
         try {
           const docs = await startActiveObservation(
             "retrieve-context",

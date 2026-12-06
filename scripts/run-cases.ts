@@ -26,7 +26,7 @@ for (const c of cases) {
   let answer = "";
   let error = "";
   try {
-    answer = await run(c.question, { docs, fault: c.fault, sessionId: runId, userId: "poc-user" });
+    answer = await run(c.question, { docs, fault: c.fault, sessionId: runId, userId: "poc-user", caseId: c.id });
   } catch (e) {
     error = (e as Error).message;
   }
